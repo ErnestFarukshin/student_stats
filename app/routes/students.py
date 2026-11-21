@@ -13,8 +13,10 @@ from app.templates import templates
 
 router = APIRouter()
 
-def require_user(request: Request):
-    user = get_current_user(request)
+CAN_EDIT_STUDENTS = ("admin", "moderator")
+
+def require_user(db: Session, request: Request):
+    user = get_current_user(db, request)
     if user is None:
         return RedirectResponse("/login", status_code=302)
     return user
@@ -26,7 +28,7 @@ def student_info(
         request: Request,
         db: Session = Depends(get_db),
 ):
-    user = require_user(request)
+    user = require_user(db, request)
     if isinstance(user, RedirectResponse):
         return user
 
@@ -44,7 +46,7 @@ def student_edit_page(
         request: Request,
         db: Session = Depends(get_db)
 ):
-    user = require_user(request)
+    user = require_user(db, request)
     if isinstance(user, RedirectResponse):
         return user
 
@@ -65,7 +67,7 @@ def student_edit(
         ma_score: int = Form(),
         history_score: int = Form(),
 ):
-    user = require_user(request)
+    user = require_user(db, request)
     if isinstance(user, RedirectResponse):
         return user
 
@@ -88,7 +90,7 @@ def students_info(
         request: Request,
         db: Session = Depends(get_db),
 ):
-    user = require_user(request)
+    user = require_user(db, request)
     if isinstance(user, RedirectResponse):
         return user
     students = db.scalars(select(Students).order_by(Students.id)).all()
@@ -103,7 +105,7 @@ def stat_page(
         request: Request,
         db: Session = Depends(get_db),
 ):
-    user = require_user(request)
+    user = require_user(db, request)
     if isinstance(user, RedirectResponse):
         return user
 

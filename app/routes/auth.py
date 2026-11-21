@@ -20,19 +20,22 @@ def student_login(request: Request, error: str | None = None):
 
 @router.post("/api/login", response_class=RedirectResponse)
 def login(
-        request: Request,
         db: Session = Depends(get_db),
         username: str = Form(),
         password: str = Form()
 ):
-    if not check_credentials(db, username, password):
+    user = check_credentials(db, username, password)
+    if user is None:
         return RedirectResponse("/login?error=wrong", status_code=302)
     response = RedirectResponse("/students", status_code=302)
-    login_user(response, username)
+    login_user(db, response, user)
     return response
 
 @router.post("/api/logout", response_class=RedirectResponse)
-def logout(request: Request):
+def logout(
+    request: Request,
+    db: Session = Depends(get_db),
+):
     response = RedirectResponse("/login", status_code=302)
-    logout_user(response, request)
+    logout_user(db, response, request)
     return response
