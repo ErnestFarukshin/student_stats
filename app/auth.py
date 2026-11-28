@@ -1,11 +1,13 @@
 import hashlib
 import secrets
 
+from fastapi.params import Depends
 from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from starlette.requests import Request
 
+from app.database import get_db
 from app.models.sessions import Sessions
 from app.models.users import Users
 
@@ -31,7 +33,10 @@ def login_user(db: Session, response: Response, user: Users):
     db.commit()
     return session_id
 
-def get_current_user(db: Session, request: Request):
+def get_current_user(
+    request: Request,
+    db: Session = Depends(get_db),
+):
     session_id = request.cookies.get("session_id")
     if not session_id:
         return None
