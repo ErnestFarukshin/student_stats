@@ -7,8 +7,13 @@ from sqlalchemy import select
 from sqlalchemy.engine import row
 from sqlalchemy.orm import Session
 
+from app.database import BASE_DIR
 from app.models.etl_run import EtlRun
 from app.models.students import Students
+
+DATA_DIR = BASE_DIR / "app" / "data"
+UPLOAD_DIR = DATA_DIR / "uploads"
+SAMPLE_CSV = DATA_DIR / "sample" /"scores_upload.csv"
 
 
 def extract_csv(path: Path):
@@ -60,7 +65,7 @@ def load_students(db: Session, students: pd.DataFrame, user_id: int):
     return len(new)
 
 def create_run(db: Session, mode: str, path: str, user_id: int):
-    run = EtlRun(path=path, user_id=user_id, mode=mode)
+    run = EtlRun(source_filename=path, started_by_id=user_id, mode=mode)
     db.add(run)
     db.commit()
     return run
@@ -97,4 +102,20 @@ def run_etl(db: Session, path: Path, user_id: int):
         finish_run(db, run, rows, rejected)
     except Exception as e:
         fail_run(db, run, e)
+    return run
+
+
+def list_sources():
+    sources = ["sample"]
+    if UPLOAD_DIR.exists():
+        sources += sorted(p.name for p in UPLOAD_DIR.iterdir() if p.is_file())
+    return sources
+
+def resolve_source(name: str):
+    if name:
+        candidate = UPLOAD_DIR / Path(name).name
+        if candidate.exists():
+            return candidate
+    return SAMPLE_CSV
+
 

@@ -9,6 +9,7 @@ from app.models.users import Users
 
 
 class EtlRun(Base):
+    __tablename__ = "etl_run"
     id: Mapped[int] = mapped_column(primary_key=True)
     mode: Mapped[str] = mapped_column(String(10))
     source_filename: Mapped[str] = mapped_column(String(200))

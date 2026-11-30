@@ -25,7 +25,10 @@ def student_info(
     return templates.TemplateResponse(
         request=request,
         name="student.html",
-        context={"student": student}
+        context={
+            "student": student,
+            "user": user
+        }
     )
 
 
@@ -40,7 +43,10 @@ def student_edit_page(
     return templates.TemplateResponse(
         request=request,
         name="student_edit.html",
-        context={"student": student}
+        context={
+            "student": student,
+            "user": user
+        }
     )
 
 
@@ -77,7 +83,10 @@ def students_info(
     return templates.TemplateResponse(
         request=request,
         name="students.html",
-        context={"students": students}
+        context={
+            "students": students,
+            "user": user
+        }
     )
 
 @router.get("/stat", response_class=HTMLResponse)
@@ -90,5 +99,8 @@ def stat_page(
     return templates.TemplateResponse(
         request=request,
         name="stat.html",
-        context={"stats": stats}
+        context={
+            "stats": stats,
+            "user": user
+        }
     )
