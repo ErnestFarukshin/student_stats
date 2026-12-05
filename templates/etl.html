@@ -5,8 +5,8 @@
 
     {% if msg == "uploaded" %}
         <p>Файл сохранен в /data/uploads </p>
-    {% elif msg == "ok" %}
-        <p>Пайплаййн завершен ({% if last_run_id %} Запуск {{ last_run_id }}{% endif %})</p>
+    {% elif msg == "finished" %}
+        <p>Пайплайн завершен ({% if last_run_id %} Запуск {{ last_run_id }}{% endif %})</p>
     {% elif msg == "failed" %}
         <p class="error">Пайплайн упал - текст ошибки ниже</p>
     {% endif %}
@@ -39,7 +39,7 @@
     <table>
         <tr>
             <th>ID</th><th>Mode</th><th>Файл</th><th>Статус</th>
-            <th>Начало</th><th>Конец</th><th>Извлечено</th><th>Загружено</th>
+            <th>Начало</th><th>Конец</th><th>Извлечено</th><th>Отклонено</th>
             <th>Кто запустил</th><th>Ошибка</th>
         </tr>
         {% for r in runs %}

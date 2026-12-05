@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pandas as pd
 from sqlalchemy import select
-from sqlalchemy.engine import row
 from sqlalchemy.orm import Session
 
 from app.database import BASE_DIR
@@ -42,11 +41,11 @@ def transform_dataframe(raw: pd.DataFrame):
     rejected = df[~valid]
     ok = df[valid]
 
-    clean = ok.groupby("name")[["inf_score", "ma_score", "history_score"]].max()
+    clean = ok.groupby("name", as_index=False)[["inf_score", "ma_score", "history_score"]].max()
     return clean, rejected
 
 def load_students(db: Session, students: pd.DataFrame, user_id: int):
-    existing = {n.strip().upper for n in db.scalars(select(Students.name))}
+    existing = {n.strip().upper() for n in db.scalars(select(Students.name))}
     new = students[~students["name"].isin(existing)]
 
     db.add_all(
@@ -58,7 +57,7 @@ def load_students(db: Session, students: pd.DataFrame, user_id: int):
                 history_score=int(row.history_score),
                 updated_by_id=user_id,
             )
-            for row in new.intertuples()
+            for row in new.itertuples(index=False)
         ]
     )
     db.commit()
@@ -71,21 +70,22 @@ def create_run(db: Session, mode: str, path: str, user_id: int):
     return run
 
 def fail_run(db: Session, run: EtlRun, error: Exception):
+    db.rollback()
     run.error = str(error)
-    run.status = " failed"
+    run.status = "failed"
     run.finished_at = datetime.now()
     db.commit()
 
 def finish_run(
         db: Session,
         run: EtlRun,
-        extracted: pd.DataFrame,
-        loaded: pd.DataFrame
+        extracted: int,
+        rejected: int
 ):
     run.finished_at = datetime.now()
     run.status = "finished"
-    run.rows_extracted = len(extracted)
-    run.rows_rejected = len(loaded)
+    run.rows_extracted = extracted
+    run.rows_rejected = rejected
     db.commit()
 
 def run_etl(db: Session, path: Path, user_id: int):
@@ -98,8 +98,8 @@ def run_etl(db: Session, path: Path, user_id: int):
                 columns=["name", "inf_score", "ma_score", "history_score"]
             )
         )
-        loaded = load_students(db, clean, user_id)
-        finish_run(db, run, rows, rejected)
+        load_students(db, clean, user_id)
+        finish_run(db, run, len(rows), len(rejected))
     except Exception as e:
         fail_run(db, run, e)
     return run

@@ -14,6 +14,17 @@ from app.templates import templates
 
 router = APIRouter()
 
+@router.get("/students/create", response_class=HTMLResponse)
+def get_create_student_page(
+    request: Request,
+    user: Users = Depends(require_role("admin")),
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="student_new.html"
+    )
+
+
 @router.get("/students/{id}", response_class=HTMLResponse)
 def student_info(
         id: int,
@@ -70,7 +81,6 @@ def student_edit(
         "/students/{id}/edit".format(id=student_id),
         status_code=302,
     )
-
 
 
 @router.get("/students", response_class=HTMLResponse)
